@@ -1,0 +1,12 @@
+build/
+out/
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.user
+.vs/
+.env
+*.log
+captures/
+test-results/
