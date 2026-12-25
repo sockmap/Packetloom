@@ -56,7 +56,7 @@ build\msvc\Release\packetloom analyze captures\incident-day.pcapng --json report
 Part of the real output:
 
 ```
-incident-day.pcapng  pcapng  13820 packets  6557468 bytes on the wire  1304.785 s
+incident-day.pcapng  pcapng  13820 packets  6559388 bytes on the wire  1304.785 s
 from 2026-01-01 09:00:00.000 UTC to 2026-01-01 09:21:44.785 UTC
 4066 hosts  5532 flows  342 dns lookups
 
