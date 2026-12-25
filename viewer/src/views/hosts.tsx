@@ -13,8 +13,8 @@ export function Hosts({ report }: { report: Report }) {
       {report.hosts.length === 0 ? (
         <EmptyNote>This capture has no IP traffic.</EmptyNote>
       ) : (
-        <table className="w-full text-right text-sm tabular-nums">
-          <thead className="text-muted">
+        <table className="w-full text-right tabular-nums">
+          <thead className="text-walnut">
             <tr>
               <th className="pb-2 text-left font-normal">Address</th>
               <th className="pb-2 font-normal">Sent</th>
@@ -24,12 +24,12 @@ export function Hosts({ report }: { report: Report }) {
           </thead>
           <tbody>
             {report.hosts.map((host) => (
-              <tr key={host.address} className="border-t border-line">
-                <th scope="row" className="py-2.5 pr-3 text-left font-normal">
-                  <span className="font-mono text-xs break-all">{host.address}</span>
+              <tr key={host.address} className="border-t-2 border-dashed border-weft">
+                <th scope="row" className="w-1/2 py-2.5 pr-3 text-left font-normal">
+                  <span className="font-mono text-sm break-all">{host.address}</span>
                   <span
                     aria-hidden
-                    className="mt-1 block h-1.5 max-w-56 rounded-r-full bg-tcp"
+                    className="mt-1.5 block h-2 bg-dye"
                     style={{ width: `max(2px, ${((host.sent_bytes + host.received_bytes) / largest) * 100}%)` }}
                   />
                 </th>

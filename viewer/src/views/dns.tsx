@@ -15,15 +15,15 @@ function responseTime({ query_us: query, response_us: response }: Lookup): strin
 function LookupRow({ lookup }: { lookup: Lookup }) {
   const time = lookup.query_us ?? lookup.response_us ?? 0;
   return (
-    <li className="grid gap-x-4 gap-y-1 border-t border-line py-3 text-sm first:border-t-0 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_15rem]">
+    <li className="grid gap-x-4 gap-y-1 border-t-2 border-dashed border-weft py-3 first:border-t-0 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_15rem]">
       <div className="min-w-0">
-        <p className="font-mono text-xs break-all">{lookup.name}</p>
-        <p className="mt-0.5 text-muted">
+        <p className="font-mono text-sm break-all">{lookup.name}</p>
+        <p className="mt-0.5 text-walnut">
           {lookup.type} from {lookup.client}
         </p>
       </div>
-      <p className="line-clamp-3 min-w-0 font-mono text-xs break-all text-muted">{lookup.answers.map((answer) => answer.data).join(", ")}</p>
-      <p className="text-muted tabular-nums lg:text-right">
+      <p className="line-clamp-3 min-w-0 font-mono text-xs break-all text-walnut">{lookup.answers.map((answer) => answer.data).join(", ")}</p>
+      <p className="text-walnut tabular-nums lg:text-right">
         {formatClock(time)}, {lookup.response_code && `${lookup.response_code}, `}
         {responseTime(lookup)}
       </p>

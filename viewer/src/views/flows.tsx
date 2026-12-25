@@ -44,11 +44,11 @@ function SideDetail({ title, side }: { title: string; side: FlowSide }) {
   }
   return (
     <div>
-      <h4 className="mb-1 font-medium">{title}</h4>
+      <h4 className="mb-1 font-stitch text-xl">{title}</h4>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-muted">{label}</dt>
+            <dt className="text-walnut">{label}</dt>
             <dd className="tabular-nums">{value}</dd>
           </div>
         ))}
@@ -60,35 +60,35 @@ function SideDetail({ title, side }: { title: string; side: FlowSide }) {
 function FlowRow({ flow }: { flow: Flow }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className="border-t border-line first:border-t-0">
+    <li className="border-t-2 border-dashed border-weft first:border-t-0">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-md py-3 text-left text-sm transition-colors hover:bg-raised/60 lg:grid-cols-[minmax(0,1fr)_7rem_7rem_6rem_6rem_1.5rem] lg:px-2"
+        className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 text-left transition-colors hover:bg-linen-pale lg:grid-cols-[minmax(0,1fr)_7rem_7rem_6rem_6rem_1.5rem] lg:px-2"
       >
         <span className="min-w-0 font-mono text-xs break-all">
-          {formatEndpoint(flow.client.address, flow.client.port)} <span className="text-muted">to</span>{" "}
+          {formatEndpoint(flow.client.address, flow.client.port)} <span className="text-walnut">to</span>{" "}
           {formatEndpoint(flow.server.address, flow.server.port)}
-          {flow.tls?.server_name && <span className="mt-0.5 block font-sans text-sm font-medium">{flow.tls.server_name}</span>}
+          {flow.tls?.server_name && <span className="mt-0.5 block font-sans text-base font-bold">{flow.tls.server_name}</span>}
         </span>
-        <CaretDownIcon weight="duotone" size={18} aria-hidden className={cn("text-muted transition-transform lg:order-last", open && "rotate-180")} />
-        <span className="col-span-2 flex flex-wrap gap-x-4 text-muted lg:col-span-4 lg:grid lg:grid-cols-[7rem_7rem_6rem_6rem] lg:gap-x-4">
+        <CaretDownIcon weight="duotone" size={18} aria-hidden className={cn("text-walnut transition-transform lg:order-last", open && "rotate-180")} />
+        <span className="col-span-2 flex flex-wrap gap-x-4 text-walnut lg:col-span-4 lg:grid lg:grid-cols-[7rem_7rem_6rem_6rem] lg:gap-x-4">
           <span>{flow.application ? `${flow.transport} / ${flow.application}` : flow.transport}</span>
           <span>{humanise(flow.state)}</span>
           <span className="tabular-nums">{formatClock(flow.first_us)}</span>
-          <span className="text-ink tabular-nums lg:text-right">{formatBytes(flow.client.bytes + flow.server.bytes)}</span>
+          <span className="text-iron tabular-nums lg:text-right">{formatBytes(flow.client.bytes + flow.server.bytes)}</span>
         </span>
       </button>
       {open && (
-        <div className="grid gap-5 rounded-lg bg-raised/60 p-4 text-sm sm:grid-cols-3">
+        <div className="grid gap-5 mb-3 border-l-8 border-dye bg-linen-pale p-5 sm:grid-cols-3">
           <SideDetail title="From the client" side={flow.client} />
           <SideDetail title="From the server" side={flow.server} />
           <div>
-            <h4 className="mb-1 font-medium">Flow {flow.id}</h4>
-            <p className="text-muted">Lasted {formatDuration(flow.last_us - flow.first_us)}</p>
+            <h4 className="mb-1 font-stitch text-xl">Flow {flow.id}</h4>
+            <p className="text-walnut">Lasted {formatDuration(flow.last_us - flow.first_us)}</p>
             {flow.tls && (
-              <p className="text-muted">
+              <p className="text-walnut">
                 {flow.tls.highest_version}, {flow.tls.cipher_suites} cipher suites
                 {flow.tls.alpn.length > 0 && `, offers ${flow.tls.alpn.join(" and ")}`}
                 {flow.tls.encrypted_client_hello && ", encrypted hello extension present"}
@@ -128,9 +128,9 @@ export function Flows({ report, focus, onClearFocus }: FlowsProps) {
       description={partial ? `The report holds ${formatCount(report.flows.length)} of ${formatCount(report.totals.flows)} flows. Raise --report-flows to see more.` : undefined}
     >
       {focus && (
-        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-raised px-3 py-1.5 text-sm">
+        <div className="mb-3 flex items-center justify-between gap-3 bg-saffron px-4 py-1.5 text-[#2b211c]">
           <span>Only flows from the finding {focus.title}</span>
-          <Button variant="quiet" size="small" onClick={onClearFocus}>
+          <Button variant="quiet" size="small" className="text-inherit hover:bg-black/10" onClick={onClearFocus}>
             <XIcon weight="duotone" size={16} aria-hidden /> Clear
           </Button>
         </div>
