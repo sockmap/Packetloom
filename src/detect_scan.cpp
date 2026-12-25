@@ -73,6 +73,16 @@ ProbeStyle main_style(const ProbeGroup& group) {
       ->first;
 }
 
+ProbeGroup probes_during(const std::vector<const Flow*>& flows, const detail::Activity& activity) {
+  ProbeGroup group;
+  for (const Flow* flow : flows) {
+    if (activity.contains(flow->first_ns)) {
+      add_probe(group, *flow, classify(*flow));
+    }
+  }
+  return group;
+}
+
 Finding describe_group(const ProbeGroup& group) {
   Finding finding;
   finding.first_ns = group.flows.front()->first_ns;
@@ -119,24 +129,26 @@ Severity scan_severity(std::size_t distinct, std::size_t threshold) {
 }
 
 std::vector<Finding> detect_port_scans(const std::vector<Flow>& flows, const DetectorOptions& options) {
-  std::map<std::tuple<IpAddress, IpAddress, bool>, ProbeGroup> groups;
+  std::map<std::tuple<IpAddress, IpAddress, bool>, std::vector<const Flow*>> groups;
   for (const Flow& flow : flows) {
     const ProbeStyle style = classify(flow);
     if (style != ProbeStyle::none) {
-      add_probe(groups[{flow.client.address, flow.server.address, style == ProbeStyle::udp}], flow, style);
+      groups[{flow.client.address, flow.server.address, style == ProbeStyle::udp}].push_back(&flow);
     }
   }
   std::vector<Finding> findings;
   const std::int64_t window = detail::to_nanoseconds(options.scan_window_seconds);
-  for (const auto& [key, group] : groups) {
+  for (const auto& [key, probes] : groups) {
     std::vector<detail::TimedKey> events;
-    for (const Flow* flow : group.flows) {
+    for (const Flow* flow : probes) {
       events.push_back({flow->first_ns, flow->server.port});
     }
-    const std::size_t distinct = detail::most_distinct_in_window(std::move(events), window);
+    const detail::Activity activity = detail::measure_distinct(std::move(events), window, options.scan_min_ports);
+    const std::size_t distinct = activity.peak;
     if (distinct < options.scan_min_ports) {
       continue;
     }
+    const ProbeGroup group = probes_during(probes, activity);
     Finding finding = describe_group(group);
     const char* style = style_name(main_style(group));
     finding.kind = FindingKind::port_scan;
@@ -154,26 +166,28 @@ std::vector<Finding> detect_port_scans(const std::vector<Flow>& flows, const Det
 }
 
 std::vector<Finding> detect_host_sweeps(const std::vector<Flow>& flows, const DetectorOptions& options) {
-  std::map<std::pair<IpAddress, std::uint16_t>, ProbeGroup> groups;
+  std::map<std::pair<IpAddress, std::uint16_t>, std::vector<const Flow*>> groups;
   for (const Flow& flow : flows) {
     const ProbeStyle style = classify(flow);
     if (style != ProbeStyle::none && style != ProbeStyle::udp) {
-      add_probe(groups[{flow.client.address, flow.server.port}], flow, style);
+      groups[{flow.client.address, flow.server.port}].push_back(&flow);
     }
   }
   std::vector<Finding> findings;
   const std::int64_t window = detail::to_nanoseconds(options.scan_window_seconds);
-  for (const auto& [key, group] : groups) {
+  for (const auto& [key, probes] : groups) {
     std::map<IpAddress, std::uint64_t> hosts;
     std::vector<detail::TimedKey> events;
-    for (const Flow* flow : group.flows) {
+    for (const Flow* flow : probes) {
       const std::uint64_t host = hosts.emplace(flow->server.address, hosts.size()).first->second;
       events.push_back({flow->first_ns, host});
     }
-    const std::size_t distinct = detail::most_distinct_in_window(std::move(events), window);
+    const detail::Activity activity = detail::measure_distinct(std::move(events), window, options.sweep_min_hosts);
+    const std::size_t distinct = activity.peak;
     if (distinct < options.sweep_min_hosts) {
       continue;
     }
+    const ProbeGroup group = probes_during(probes, activity);
     Finding finding = describe_group(group);
     finding.kind = FindingKind::host_sweep;
     finding.severity = scan_severity(distinct, options.sweep_min_hosts);

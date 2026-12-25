@@ -8,51 +8,60 @@
 namespace packetloom {
 namespace {
 
-struct FloodTarget {
-  std::vector<std::int64_t> times;
+struct FloodTotals {
   std::vector<std::uint64_t> flow_ids;
   std::set<IpAddress> sources;
+  std::size_t syns = 0;
   std::size_t completed = 0;
   std::size_t answered = 0;
 };
 
-struct Peak {
-  std::size_t count = 0;
-  std::int64_t start_ns = 0;
-};
+using Targets = std::map<std::pair<IpAddress, std::uint16_t>, std::vector<SynEvent>>;
 
-Peak busiest_window(const std::vector<std::int64_t>& times, std::int64_t window_ns) {
-  Peak peak;
-  std::size_t oldest = 0;
-  for (std::size_t i = 0; i < times.size(); ++i) {
-    while (times[i] - times[oldest] > window_ns) {
-      ++oldest;
-    }
-    if (i - oldest + 1 > peak.count) {
-      peak = {i - oldest + 1, times[oldest]};
-    }
-  }
-  return peak;
-}
-
-std::map<std::pair<IpAddress, std::uint16_t>, FloodTarget> group_targets(const std::vector<Flow>& flows,
-                                                                         const std::vector<SynEvent>& events) {
-  std::map<std::pair<IpAddress, std::uint16_t>, FloodTarget> targets;
-  std::vector<bool> counted(flows.size(), false);
+Targets group_targets(const std::vector<Flow>& flows, const std::vector<SynEvent>& events) {
+  Targets targets;
   for (const SynEvent& event : events) {
-    const Flow& flow = flows[event.flow_id];
-    FloodTarget& target = targets[{flow.server.address, flow.server.port}];
-    target.times.push_back(event.time_ns);
-    if (counted[flow.id]) {
-      continue;
-    }
-    counted[flow.id] = true;
-    target.flow_ids.push_back(flow.id);
-    target.sources.insert(flow.client.address);
-    target.completed += flow.handshake_seen ? 1u : 0u;
-    target.answered += (flow.server.flags_seen & tcp_flag::syn) != 0 ? 1u : 0u;
+    const FlowSide& server = flows[event.flow_id].server;
+    targets[{server.address, server.port}].push_back(event);
+  }
+  for (auto& [key, target] : targets) {
+    std::stable_sort(target.begin(), target.end(),
+                     [](const SynEvent& left, const SynEvent& right) { return left.time_ns < right.time_ns; });
   }
   return targets;
+}
+
+detail::Activity measure_syns(const std::vector<SynEvent>& events, std::int64_t window_ns, std::size_t minimum) {
+  detail::Activity activity;
+  std::size_t oldest = 0;
+  for (std::size_t i = 0; i < events.size(); ++i) {
+    while (events[i].time_ns - events[oldest].time_ns > window_ns) {
+      ++oldest;
+    }
+    activity.note(i - oldest + 1, minimum, events[oldest].time_ns, events[i].time_ns);
+  }
+  return activity;
+}
+
+FloodTotals total_during(const std::vector<Flow>& flows, const std::vector<SynEvent>& events,
+                         const detail::Activity& activity) {
+  FloodTotals totals;
+  std::set<std::uint64_t> counted;
+  for (const SynEvent& event : events) {
+    if (!activity.contains(event.time_ns)) {
+      continue;
+    }
+    ++totals.syns;
+    if (!counted.insert(event.flow_id).second) {
+      continue;
+    }
+    const Flow& flow = flows[event.flow_id];
+    totals.flow_ids.push_back(flow.id);
+    totals.sources.insert(flow.client.address);
+    totals.completed += flow.handshake_seen ? 1u : 0u;
+    totals.answered += (flow.server.flags_seen & tcp_flag::syn) != 0 ? 1u : 0u;
+  }
+  return totals;
 }
 
 }
@@ -61,33 +70,34 @@ std::vector<Finding> detect_syn_floods(const std::vector<Flow>& flows, const std
                                        const DetectorOptions& options) {
   std::vector<Finding> findings;
   const std::int64_t window = detail::to_nanoseconds(options.flood_window_seconds);
-  auto targets = group_targets(flows, events);
-  for (auto& [key, target] : targets) {
-    std::sort(target.times.begin(), target.times.end());
-    const Peak peak = busiest_window(target.times, window);
+  for (const auto& [key, target_events] : group_targets(flows, events)) {
+    const detail::Activity activity = measure_syns(target_events, window, options.flood_min_syns);
+    if (activity.peak < options.flood_min_syns) {
+      continue;
+    }
+    const FloodTotals target = total_during(flows, target_events, activity);
     const double completed = detail::share(target.completed, target.flow_ids.size());
-    if (peak.count < options.flood_min_syns || completed > options.flood_max_completed_share) {
+    if (completed > options.flood_max_completed_share) {
       continue;
     }
     Finding finding;
     finding.kind = FindingKind::syn_flood;
-    finding.severity = peak.count >= options.flood_min_syns * 10 ? Severity::critical : Severity::high;
+    finding.severity = activity.peak >= options.flood_min_syns * 10 ? Severity::critical : Severity::high;
     finding.title = "SYN flood";
     finding.source = target.sources.size() == 1 ? target.sources.begin()->to_string()
                                                 : std::format("{} sources", target.sources.size());
     finding.target = format_endpoint(key.first, key.second);
     finding.summary =
         std::format("{} received {} SYN packets within {:g} seconds and {:.1f}% of attempts finished a handshake",
-                    finding.target, peak.count, options.flood_window_seconds, completed * 100.0);
-    finding.first_ns = target.times.front();
-    finding.last_ns = target.times.back();
+                    finding.target, activity.peak, options.flood_window_seconds, completed * 100.0);
+    finding.first_ns = activity.first_ns;
+    finding.last_ns = activity.last_ns;
     finding.evidence = {
-        {"syns_in_window", static_cast<double>(peak.count), static_cast<double>(options.flood_min_syns), ""},
+        {"syns_in_window", static_cast<double>(activity.peak), static_cast<double>(options.flood_min_syns), ""},
         {"completed_share", completed, options.flood_max_completed_share, "ratio", LimitKind::at_most},
         {"distinct_sources", static_cast<double>(target.sources.size()), std::nullopt, ""},
-        {"syns_total", static_cast<double>(target.times.size()), std::nullopt, ""},
+        {"syns_total", static_cast<double>(target.syns), std::nullopt, ""},
         {"answered_attempts", static_cast<double>(target.answered), std::nullopt, ""},
-        {"peak_offset", detail::to_seconds(peak.start_ns - finding.first_ns), std::nullopt, "s"},
     };
     for (const IpAddress& source : target.sources) {
       if (finding.samples.size() == 10) {

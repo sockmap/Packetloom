@@ -27,11 +27,27 @@ inline double share(std::size_t part, std::size_t whole) {
   return whole == 0 ? 0.0 : static_cast<double>(part) / static_cast<double>(whole);
 }
 
-inline std::size_t most_distinct_in_window(std::vector<TimedKey> events, std::int64_t window_ns) {
+struct Activity {
+  std::size_t peak = 0;
+  std::int64_t first_ns = 0;
+  std::int64_t last_ns = 0;
+
+  void note(std::size_t count, std::size_t minimum, std::int64_t window_start_ns, std::int64_t time_ns) {
+    if (count >= minimum) {
+      first_ns = peak < minimum ? window_start_ns : first_ns;
+      last_ns = time_ns;
+    }
+    peak = std::max(peak, count);
+  }
+
+  [[nodiscard]] bool contains(std::int64_t time_ns) const { return time_ns >= first_ns && time_ns <= last_ns; }
+};
+
+inline Activity measure_distinct(std::vector<TimedKey> events, std::int64_t window_ns, std::size_t minimum) {
   std::sort(events.begin(), events.end(),
             [](const TimedKey& left, const TimedKey& right) { return left.time_ns < right.time_ns; });
   std::unordered_map<std::uint64_t, std::size_t> counts;
-  std::size_t best = 0;
+  Activity activity;
   std::size_t oldest = 0;
   for (const TimedKey& event : events) {
     ++counts[event.key];
@@ -42,9 +58,9 @@ inline std::size_t most_distinct_in_window(std::vector<TimedKey> events, std::in
       }
       ++oldest;
     }
-    best = std::max(best, counts.size());
+    activity.note(counts.size(), minimum, events[oldest].time_ns, event.time_ns);
   }
-  return best;
+  return activity;
 }
 
 inline void attach_flows(Finding& finding, const std::vector<std::uint64_t>& flow_ids) {

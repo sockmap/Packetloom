@@ -207,6 +207,11 @@ TEST("detect/mixed incident capture") {
   for (const Finding& finding : analysis.findings) {
     kinds.push_back(finding.kind);
   }
+  const Finding& flood = analysis.findings.front();
+  CHECK_EQUAL(flood.flow_count, std::uint64_t{4000});
+  CHECK_EQUAL(evidence(flood, "syns_total"), 4000.0);
+  CHECK(flood.last_ns - flood.first_ns < 9 * second);
+  CHECK_EQUAL(evidence(analysis.findings[2], "probes"), 120.0);
   CHECK(kinds == std::vector<FindingKind>({FindingKind::syn_flood, FindingKind::port_scan, FindingKind::host_sweep,
                                            FindingKind::dns_tunnel, FindingKind::beacon, FindingKind::stream_conflict}));
 }
