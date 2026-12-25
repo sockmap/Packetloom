@@ -33,12 +33,24 @@ endfunction()
 
 add_library(packetloom_core STATIC
   src/address.cpp
+  src/analysis.cpp
   src/capture.cpp
   src/decode.cpp
+  src/detect_beacon.cpp
+  src/detect_flood.cpp
+  src/detect_scan.cpp
+  src/detect_tunnel.cpp
+  src/detectors.cpp
   src/dns.cpp
   src/flow.cpp
+  src/json_writer.cpp
   src/reassembly.cpp
+  src/report.cpp
   src/text.cpp
   src/tls.cpp)
 target_include_directories(packetloom_core PUBLIC include)
 target_link_libraries(packetloom_core PUBLIC packetloom_options)
+
+add_executable(packetloom cli/main.cpp)
+target_link_libraries(packetloom PRIVATE packetloom_core)
+packetloom_copy_asan_runtime(packetloom)
