@@ -26,12 +26,22 @@ async function assertFits(page, name) {
   assert.equal(overflow, 0, `${name} scrolls sideways by ${overflow}px`);
 }
 
+async function photograph(page, path, whole) {
+  const viewport = page.viewportSize();
+  if (whole) {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ ...viewport, height });
+  }
+  await page.screenshot({ path });
+  await page.setViewportSize(viewport);
+}
+
 async function visitSections(page, prefix) {
   for (const section of sections) {
     await page.getByRole("tab", { name: section }).click();
     await page.waitForTimeout(600);
     await assertFits(page, `${prefix} ${section}`);
-    await page.screenshot({ path: `${folder}${prefix}-${section.toLowerCase()}.png`, fullPage: section === "Overview" });
+    await photograph(page, `${folder}${prefix}-${section.toLowerCase()}.png`, section === "Overview");
   }
 }
 
