@@ -1,20 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Packetloom">
-  <rect width="48" height="48" rx="11" fill="#12332e"/>
-  <g fill="#dfe9e2">
-    <rect x="11" y="8" width="5" height="32" rx="2.5"/>
-    <rect x="21.5" y="8" width="5" height="32" rx="2.5"/>
-    <rect x="32" y="8" width="5" height="32" rx="2.5"/>
-  </g>
-  <g fill="#12332e">
-    <rect x="9.5" y="13" width="8" height="8"/>
-    <rect x="30.5" y="13" width="8" height="8"/>
-    <rect x="20" y="27" width="8" height="8"/>
-  </g>
-  <g fill="#f0bd2d">
-    <rect x="6" y="14.5" width="14" height="5" rx="2.5"/>
-    <rect x="28" y="14.5" width="14" height="5" rx="2.5"/>
-    <rect x="17" y="28.5" width="14" height="5" rx="2.5"/>
-    <rect x="6" y="28.5" width="3.5" height="5" rx="1.75"/>
-    <rect x="38.5" y="28.5" width="3.5" height="5" rx="1.75"/>
+  <path d="M0 0h48v48H0z" fill="#e6dfce"/>
+  <g fill="none" stroke-width="8">
+    <path d="M4 14h40M4 29h40" stroke="#e0a11b"/>
+    <path d="M10 14h10M28 29h10" stroke="#e6dfce" stroke-width="12"/>
+    <path d="M15 3v42M33 3v36" stroke="#8c1f24"/>
+    <path d="M10 29h10M28 14h10" stroke="#e6dfce" stroke-width="12"/>
+    <path d="M9 29h12M27 14h12" stroke="#e0a11b"/>
   </g>
 </svg>
