@@ -56,6 +56,18 @@ void add_query(TunnelGroup& group, const DnsTransaction& transaction, std::strin
   }
 }
 
+std::vector<std::string> longest_names(const TunnelGroup& group, const std::string& domain) {
+  constexpr std::size_t max_samples = 5;
+  std::vector<std::string> names(group.subdomains.begin(), group.subdomains.end());
+  std::stable_sort(names.begin(), names.end(),
+                   [](const std::string& left, const std::string& right) { return left.size() > right.size(); });
+  names.resize(std::min(names.size(), max_samples));
+  for (std::string& name : names) {
+    name += "." + domain;
+  }
+  return names;
+}
+
 }
 
 std::string registered_domain(std::string_view name) {
@@ -117,12 +129,7 @@ std::vector<Finding> detect_dns_tunnels(const std::vector<DnsTransaction>& dns, 
         {"name_bytes_sent", upstream, std::nullopt, "bytes"},
         {"response_bytes", static_cast<double>(group.response_bytes), std::nullopt, "bytes"},
     };
-    for (const std::string& subdomain : group.subdomains) {
-      if (finding.samples.size() == 5) {
-        break;
-      }
-      finding.samples.push_back(subdomain + "." + key.second);
-    }
+    finding.samples = longest_names(group, key.second);
     detail::attach_flows(finding, group.flow_ids);
     findings.push_back(std::move(finding));
   }
