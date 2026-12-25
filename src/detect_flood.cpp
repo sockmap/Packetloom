@@ -83,7 +83,7 @@ std::vector<Finding> detect_syn_floods(const std::vector<Flow>& flows, const std
     finding.last_ns = target.times.back();
     finding.evidence = {
         {"syns_in_window", static_cast<double>(peak.count), static_cast<double>(options.flood_min_syns), ""},
-        {"completed_share", completed, options.flood_max_completed_share, "ratio"},
+        {"completed_share", completed, options.flood_max_completed_share, "ratio", LimitKind::at_most},
         {"distinct_sources", static_cast<double>(target.sources.size()), std::nullopt, ""},
         {"syns_total", static_cast<double>(target.times.size()), std::nullopt, ""},
         {"answered_attempts", static_cast<double>(target.answered), std::nullopt, ""},

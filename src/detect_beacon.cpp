@@ -117,7 +117,7 @@ std::vector<Finding> detect_beacons(const std::vector<Flow>& flows, const Detect
     finding.evidence = {
         {"contacts", static_cast<double>(rhythm.contacts), static_cast<double>(options.beacon_min_contacts), ""},
         {"median_interval", rhythm.interval, options.beacon_min_interval_seconds, "s"},
-        {"jitter", rhythm.jitter, options.beacon_max_jitter, "ratio"},
+        {"jitter", rhythm.jitter, options.beacon_max_jitter, "ratio", LimitKind::at_most},
         {"regular_share", rhythm.regular_share, options.beacon_min_regular_share, "ratio"},
         {"mean_sent_per_contact", static_cast<double>(group.sent_bytes) / static_cast<double>(rhythm.contacts),
          std::nullopt, "bytes"},

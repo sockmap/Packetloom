@@ -55,6 +55,8 @@ TEST("report/text names every finding") {
     CHECK(text.find(finding.summary) != std::string::npos);
   }
   CHECK(text.find("2026-01-01") != std::string::npos);
+  CHECK(text.find("(limit: at least 200)") != std::string::npos);
+  CHECK(text.find("(limit: at most 0.15)") != std::string::npos);
 }
 
 TEST("report/packet lines are valid json") {

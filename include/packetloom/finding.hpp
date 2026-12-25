@@ -11,11 +11,14 @@ enum class Severity : std::uint8_t { low, medium, high, critical };
 
 enum class FindingKind : std::uint8_t { port_scan, host_sweep, syn_flood, dns_tunnel, beacon, stream_conflict };
 
+enum class LimitKind : std::uint8_t { at_least, at_most };
+
 struct Evidence {
   std::string name;
   double value = 0.0;
   std::optional<double> threshold;
   std::string unit;
+  LimitKind limit = LimitKind::at_least;
 };
 
 struct Finding {

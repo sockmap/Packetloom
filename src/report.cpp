@@ -95,6 +95,10 @@ void write_hosts(JsonWriter& json, const Analysis& analysis, std::size_t limit) 
   json.end_array();
 }
 
+const char* limit_name(LimitKind limit) {
+  return limit == LimitKind::at_least ? "at_least" : "at_most";
+}
+
 void write_finding(JsonWriter& json, const Finding& finding) {
   json.begin_object();
   json.field("id", finding.id);
@@ -110,6 +114,8 @@ void write_finding(JsonWriter& json, const Finding& finding) {
     json.begin_object().field("name", evidence.name).field("value", evidence.value);
     json.key("threshold");
     evidence.threshold ? json.value(*evidence.threshold) : json.null();
+    json.key("limit");
+    evidence.threshold ? json.value(limit_name(evidence.limit)) : json.null();
     json.field("unit", evidence.unit).end_object();
   });
   write_strings(json, "samples", finding.samples);
@@ -217,6 +223,11 @@ void write_dns(JsonWriter& json, const DnsTransaction& transaction) {
     json.end_object();
   });
   json.end_object();
+}
+
+std::string describe_limit(const Evidence& evidence) {
+  const char* wording = evidence.limit == LimitKind::at_least ? "at least" : "at most";
+  return std::format("  (limit: {} {:g})", wording, *evidence.threshold);
 }
 
 std::string tcp_flag_text(std::uint8_t flags) {
@@ -329,7 +340,7 @@ std::string analysis_to_text(const Analysis& analysis, const ReportOptions& opti
   for (const Finding& finding : analysis.findings) {
     text += std::format("  [{}] {}\n      {}\n", severity_name(finding.severity), finding.title, finding.summary);
     for (const Evidence& evidence : finding.evidence) {
-      const std::string limit = evidence.threshold ? std::format("  (limit {:g})", *evidence.threshold) : "";
+      const std::string limit = evidence.threshold ? describe_limit(evidence) : "";
       text += std::format("      {:<26} {:.6g}{}{}{}\n", evidence.name, evidence.value,
                           evidence.unit.empty() ? "" : " ", evidence.unit, limit);
     }
