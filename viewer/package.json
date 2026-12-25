@@ -12,8 +12,9 @@
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/spline-sans": "^5.3.1",
-    "@fontsource-variable/spline-sans-mono": "^5.3.1",
+    "@fontsource-variable/sometype-mono": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/jersey-25": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

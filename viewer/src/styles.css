@@ -1,71 +1,68 @@
 @import "tailwindcss";
-@import "@fontsource-variable/spline-sans";
-@import "@fontsource-variable/spline-sans-mono";
+@import "@fontsource/jersey-25/400.css";
+@import "@fontsource/alegreya-sans/400.css";
+@import "@fontsource/alegreya-sans/500.css";
+@import "@fontsource/alegreya-sans/700.css";
+@import "@fontsource-variable/sometype-mono";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
-  --page: #eef2ec;
-  --surface: #fbfcfa;
-  --raised: #e4eae2;
-  --line: #d3dcd2;
-  --ink: #12231f;
-  --muted: #51645d;
-  --brand: #12332e;
-  --on-brand: #f3f7f2;
-  --weld: #f0bd2d;
-  --link: #14584c;
-  --tcp: #1f5fa8;
-  --udp: #b8860b;
-  --other: #8b3a62;
-  --critical: #a61b29;
-  --high: #a8480b;
-  --medium: #7a5b00;
-  --low: #3f5f73;
+  --linen: #d6ccb6;
+  --linen-pale: #e6dfce;
+  --linen-deep: #c8bca1;
+  --weft: #a99a7c;
+  --iron: #2b211c;
+  --walnut: #54453a;
+  --dye: #8c1f24;
+  --on-dye: #f3ecdc;
+  --saffron: #f2b632;
+  --warp-thread: #c4b799;
+  --weft-thread: #cfc4ab;
+  --alarm: #8c1f24;
+  --tcp: #981a30;
+  --udp: #9a6800;
+  --other: #2b55a0;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --page: #0c1513;
-  --surface: #14201d;
-  --raised: #1f2e2a;
-  --line: #2c3e39;
-  --ink: #e6eee8;
-  --muted: #9bb0a7;
-  --brand: #f0bd2d;
-  --on-brand: #17201a;
-  --link: #8fd3c1;
-  --tcp: #4f93dd;
-  --udp: #c08a1e;
-  --other: #c0608f;
-  --critical: #ff8a8f;
-  --high: #f6a466;
-  --medium: #e6c45a;
-  --low: #a3c3d6;
+  --linen: #1a1411;
+  --linen-pale: #261d19;
+  --linen-deep: #33271f;
+  --weft: #5f4d40;
+  --iron: #eadfc9;
+  --walnut: #b8a78f;
+  --dye: #7a1a20;
+  --alarm: #f08a7c;
+  --warp-thread: #2b211b;
+  --weft-thread: #241b17;
+  --tcp: #d64a5c;
+  --udp: #c2932a;
+  --other: #5a8fd6;
 }
 
 @theme inline {
-  --color-page: var(--page);
-  --color-surface: var(--surface);
-  --color-raised: var(--raised);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-brand: var(--brand);
-  --color-on-brand: var(--on-brand);
-  --color-weld: var(--weld);
-  --color-link: var(--link);
+  --color-linen: var(--linen);
+  --color-linen-pale: var(--linen-pale);
+  --color-linen-deep: var(--linen-deep);
+  --color-weft: var(--weft);
+  --color-iron: var(--iron);
+  --color-walnut: var(--walnut);
+  --color-dye: var(--dye);
+  --color-on-dye: var(--on-dye);
+  --color-saffron: var(--saffron);
+  --color-warp-thread: var(--warp-thread);
+  --color-weft-thread: var(--weft-thread);
+  --color-alarm: var(--alarm);
   --color-tcp: var(--tcp);
   --color-udp: var(--udp);
   --color-other: var(--other);
-  --color-critical: var(--critical);
-  --color-high: var(--high);
-  --color-medium: var(--medium);
-  --color-low: var(--low);
-  --font-sans: "Spline Sans Variable", system-ui, sans-serif;
-  --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
-  --animate-draw: draw 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --font-sans: "Alegreya Sans", "Gill Sans", sans-serif;
+  --font-stitch: "Jersey 25", "Alegreya Sans", sans-serif;
+  --font-mono: "Sometype Mono Variable", ui-monospace, monospace;
+  --animate-draw: draw 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes draw {
@@ -75,11 +72,15 @@
 }
 
 @layer base {
+  html {
+    font-size: 17px;
+    background: var(--linen);
+  }
+
   body {
-    background: var(--page);
-    color: var(--ink);
+    color: var(--iron);
     font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "lnum";
   }
 
   button,
@@ -88,9 +89,71 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--link);
+    outline: 3px solid var(--iron);
     outline-offset: 2px;
   }
+}
+
+@utility patch {
+  outline: 2px dashed color-mix(in srgb, currentColor 55%, transparent);
+  outline-offset: -6px;
+
+  &:focus-visible {
+    outline: 3px solid var(--iron);
+    outline-offset: 2px;
+  }
+}
+
+@utility warp {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(25% - 1.5px),
+    var(--linen-deep) calc(25% - 1.5px) calc(25% + 1.5px),
+    transparent calc(25% + 1.5px) calc(75% - 1.5px),
+    var(--linen-deep) calc(75% - 1.5px) calc(75% + 1.5px),
+    transparent calc(75% + 1.5px)
+  );
+  background-size: calc(100% / 12) 100%;
+}
+
+@utility weft-over {
+  background-image: linear-gradient(
+    to right,
+    var(--weft) calc(25% - 4px),
+    transparent calc(25% - 4px) calc(25% + 4px),
+    var(--weft) calc(25% + 4px)
+  );
+  background-size: calc(100% / 12) 100%;
+}
+
+@utility weft-under {
+  background-image: linear-gradient(
+    to right,
+    var(--weft) calc(75% - 4px),
+    transparent calc(75% - 4px) calc(75% + 4px),
+    var(--weft) calc(75% + 4px)
+  );
+  background-size: calc(100% / 12) 100%;
+}
+
+@utility weave-critical {
+  background: var(--iron);
+}
+
+@utility weave-high {
+  background: repeating-linear-gradient(135deg, var(--iron) 0 5px, var(--weft) 5px 7px);
+}
+
+@utility weave-medium {
+  background: repeating-linear-gradient(135deg, var(--iron) 0 3px, var(--linen-pale) 3px 7px);
+}
+
+@utility weave-low {
+  background: repeating-linear-gradient(135deg, var(--iron) 0 1px, var(--linen-pale) 1px 7px);
+}
+
+@utility selvedge {
+  background: repeating-linear-gradient(to right, var(--dye) 0 10px, var(--saffron) 10px 13px, var(--dye) 13px 16px, var(--saffron) 16px 17px);
 }
 
 @media (prefers-reduced-motion: reduce) {
