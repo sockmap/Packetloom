@@ -3,7 +3,7 @@ import { formatBytes, formatClock, formatCount } from "@/lib/format";
 import type { Report } from "@/lib/report";
 import { mergeBuckets, niceCeiling, type TimedBucket } from "@/lib/threads";
 
-const height = 180;
+const height = 150;
 const series = [
   { key: "tcp", label: "TCP", fill: "fill-tcp", swatch: "bg-tcp" },
   { key: "udp", label: "UDP", fill: "fill-udp", swatch: "bg-udp" },
@@ -33,7 +33,7 @@ function StackedBar({ bucket, x, width, scale }: { bucket: TimedBucket; x: numbe
     }
     const drawn = Math.max(1, size);
     top -= drawn;
-    return <rect key={key} x={x} y={top} width={width} height={Math.max(1, drawn - (drawn > 6 ? 2 : 0))} rx={Math.min(1.5, width / 3)} className={fill} />;
+    return <rect key={key} x={x} y={top} width={width} height={Math.max(1, drawn - (drawn > 6 ? 2 : 0))} className={fill} />;
   });
 }
 
@@ -42,19 +42,19 @@ function BucketTooltip({ bucket, left }: { bucket: TimedBucket; left: number }) 
     <div
       role="status"
       style={{ left: `clamp(5.5rem, ${left}px, calc(100% - 5.5rem))` }}
-      className="pointer-events-none absolute top-0 z-10 w-44 -translate-x-1/2 rounded-lg border border-line bg-surface p-3 text-xs shadow-lg"
+      className="pointer-events-none absolute top-0 z-10 w-44 -translate-x-1/2 border-2 border-iron bg-linen-pale p-3 text-sm"
     >
-      <p className="mb-2 font-medium tabular-nums">
+      <p className="mb-1 font-bold tabular-nums">
         {formatClock(bucket.startUs)} to {formatClock(bucket.endUs)}
       </p>
       {series.map(({ key, label, swatch }) => (
-        <p key={key} className="flex items-center gap-2 text-muted">
-          <span className={`size-2 rounded-xs ${swatch}`} aria-hidden />
+        <p key={key} className="flex items-center gap-2 text-walnut">
+          <span className={`size-2  ${swatch}`} aria-hidden />
           {label}
-          <span className="ml-auto text-ink tabular-nums">{formatBytes(bucket[key])}</span>
+          <span className="ml-auto text-iron tabular-nums">{formatBytes(bucket[key])}</span>
         </p>
       ))}
-      <p className="mt-1 text-muted">{formatCount(bucket.packets)} packets</p>
+      <p className="mt-1 text-walnut">{formatCount(bucket.packets)} packets</p>
     </div>
   );
 }
@@ -86,15 +86,16 @@ export function TrafficChart({ report }: { report: Report }) {
   }
 
   return (
-    <figure>
-      <figcaption className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+    <figure className="grid gap-x-5 gap-y-3 lg:grid-cols-[18rem_1fr]">
+      <figcaption className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-walnut lg:content-between">
+        <span className="w-full font-stitch text-3xl leading-none text-iron">Traffic</span>
         {series.map(({ key, label, swatch }) => (
           <span key={key} className="inline-flex items-center gap-1.5">
-            <span className={`size-2.5 rounded-xs ${swatch}`} aria-hidden />
+            <span className={`size-2.5  ${swatch}`} aria-hidden />
             {label}
           </span>
         ))}
-        <span className="ml-auto tabular-nums">Top line {formatBytes(ceiling)}</span>
+        <span className="ml-auto tabular-nums lg:ml-0 lg:w-full">Top line {formatBytes(ceiling)}</span>
       </figcaption>
       <div ref={element} className="relative">
         <svg
@@ -108,12 +109,12 @@ export function TrafficChart({ report }: { report: Report }) {
           onPointerLeave={() => setSelected(null)}
           onBlur={() => setSelected(null)}
           onKeyDown={step}
-          className="block touch-pan-y rounded-sm"
+          className="block touch-pan-y"
         >
           {[0, 0.5, 1].map((share) => (
-            <line key={share} x1={0} x2="100%" y1={height * share + (share === 0 ? 0.5 : -0.5)} y2={height * share + (share === 0 ? 0.5 : -0.5)} className="stroke-line" />
+            <line key={share} x1={0} x2="100%" y1={height * share + (share === 0 ? 0.5 : -0.5)} y2={height * share + (share === 0 ? 0.5 : -0.5)} className="stroke-weft" />
           ))}
-          {active && <rect x={(selected ?? 0) * slot} y={0} width={slot} height={height} className="fill-raised" />}
+          {active && <rect x={(selected ?? 0) * slot} y={0} width={slot} height={height} className="fill-linen-deep" />}
           {buckets.map((bucket, index) => (
             <StackedBar key={bucket.startUs} bucket={bucket} x={index * slot + (slot - barWidth) / 2} width={barWidth} scale={height / ceiling} />
           ))}
@@ -127,24 +128,24 @@ export function TrafficChart({ report }: { report: Report }) {
 export function TrafficTable({ report }: { report: Report }) {
   const rows = useMemo(() => mergeBuckets(report.timeline, 40), [report]);
   return (
-    <details className="mt-4 text-sm">
-      <summary className="w-fit text-link underline-offset-4 hover:underline">Show as a table</summary>
-      <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-line" tabIndex={0} role="region" aria-label="Traffic table">
+    <details className="mt-3">
+      <summary className="w-fit font-bold underline decoration-dashed underline-offset-4">Show as a table</summary>
+      <div className="mt-3 max-h-72 overflow-auto border-2 border-dashed border-weft" tabIndex={0} role="region" aria-label="Traffic table">
         <table className="w-full text-right tabular-nums">
-          <thead className="sticky top-0 bg-raised">
+          <thead className="sticky top-0 bg-linen-deep">
             <tr>
-              <th className="px-3 py-2 text-left font-medium">From</th>
+              <th className="px-3 py-2 text-left font-bold">From</th>
               {series.map(({ key, label }) => (
-                <th key={key} className="px-3 py-2 font-medium">
+                <th key={key} className="px-3 py-2 font-bold">
                   {label}
                 </th>
               ))}
-              <th className="px-3 py-2 font-medium">Packets</th>
+              <th className="px-3 py-2 font-bold">Packets</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.startUs} className="border-t border-line">
+              <tr key={row.startUs} className="border-t border-weft">
                 <td className="px-3 py-1.5 text-left">{formatClock(row.startUs)}</td>
                 {series.map(({ key }) => (
                   <td key={key} className="px-3 py-1.5">

@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { severityBar } from "@/components/ui/severity";
+import { severityWeave } from "@/components/ui/severity";
 import { cn } from "@/lib/cn";
 import { formatBytes, formatClock, formatDuration } from "@/lib/format";
 import type { Finding, Flow, Report } from "@/lib/report";
@@ -7,33 +7,49 @@ import { groupThreads, placeSpan, type Thread } from "@/lib/threads";
 
 const flowColour: Record<string, string> = { tcp: "bg-tcp", udp: "bg-udp" };
 
-function Row({ label, detail, children }: { label: ReactNode; detail: ReactNode; children: ReactNode }) {
+const columns = "grid gap-x-5 lg:grid-cols-[18rem_1fr]";
+
+interface RowProps {
+  label: ReactNode;
+  detail: ReactNode;
+  over: boolean;
+  children: ReactNode;
+}
+
+function Row({ label, detail, over, children }: RowProps) {
   return (
-    <div className="grid gap-x-4 gap-y-1 py-1.5 sm:grid-cols-[17rem_1fr] sm:items-center">
-      <div className="flex min-w-0 items-baseline justify-between gap-3 text-xs">
+    <div className={columns}>
+      <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
         <span className="truncate">{label}</span>
-        <span className="shrink-0 text-muted tabular-nums">{detail}</span>
+        <span className="shrink-0 text-walnut tabular-nums">{detail}</span>
       </div>
-      <div className="relative h-4">
-        <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-line" />
+      <div className="warp relative h-8">
+        <span aria-hidden className={cn("absolute inset-x-0 top-[calc(50%-1.5px)] h-[3px]", over ? "weft-over" : "weft-under")} />
         {children}
       </div>
     </div>
   );
 }
 
-function FindingRow({ finding, report, onOpen }: { finding: Finding; report: Report; onOpen: (id: string) => void }) {
+interface FindingRowProps {
+  finding: Finding;
+  report: Report;
+  over: boolean;
+  onOpen: (id: string) => void;
+}
+
+function FindingRow({ finding, report, over, onOpen }: FindingRowProps) {
   const span = placeSpan(finding.first_us, finding.last_us, report.capture);
   const name = `${finding.title}, ${finding.severity}, ${formatClock(finding.first_us)} to ${formatClock(finding.last_us)}`;
   return (
-    <Row label={<span className="font-medium">{finding.title}</span>} detail={finding.severity}>
+    <Row label={<span className="text-base font-bold">{finding.title}</span>} detail={finding.severity} over={over}>
       <button
         type="button"
         title={name}
         aria-label={`Open ${name}`}
         onClick={() => onOpen(finding.id)}
         style={{ left: `min(${span.left}%, calc(100% - 10px))`, width: `max(${span.width}%, 10px)` }}
-        className={cn("absolute inset-y-0 origin-left animate-draw rounded-sm hover:opacity-80", severityBar(finding.severity))}
+        className={cn("absolute inset-y-1 origin-left animate-draw border-2 border-iron hover:border-dye", severityWeave(finding.severity))}
       />
     </Row>
   );
@@ -44,15 +60,16 @@ function describeFlow(flow: Flow): string {
   return `${flow.transport} port ${flow.server.port}, ${size}, ${formatDuration(flow.last_us - flow.first_us)} from ${formatClock(flow.first_us)}`;
 }
 
-function ThreadRow({ thread, report }: { thread: Thread; report: Report }) {
+function ThreadRow({ thread, report, over }: { thread: Thread; report: Report; over: boolean }) {
   return (
     <Row
       label={
-        <span className="font-mono">
-          {thread.client} <span className="text-muted">to</span> {thread.server}
+        <span className="font-mono text-xs">
+          {thread.client} <span className="text-walnut">to</span> {thread.server}
         </span>
       }
       detail={formatBytes(thread.bytes)}
+      over={over}
     >
       {thread.flows.map((flow) => {
         const span = placeSpan(flow.first_us, flow.last_us, report.capture);
@@ -61,7 +78,7 @@ function ThreadRow({ thread, report }: { thread: Thread; report: Report }) {
             key={flow.id}
             title={describeFlow(flow)}
             style={{ left: `min(${span.left}%, calc(100% - 4px))`, width: `max(${span.width}%, 4px)` }}
-            className={cn("absolute top-1 h-2 origin-left animate-draw rounded-full ring-1 ring-surface", flowColour[flow.transport] ?? "bg-other")}
+            className={cn("absolute inset-y-2 origin-left animate-draw ring-2 ring-linen", flowColour[flow.transport] ?? "bg-other")}
           />
         );
       })}
@@ -72,9 +89,9 @@ function ThreadRow({ thread, report }: { thread: Thread; report: Report }) {
 function TimeAxis({ report }: { report: Report }) {
   const { first_us: first, last_us: last } = report.capture;
   return (
-    <div className="mt-2 grid gap-x-4 sm:grid-cols-[17rem_1fr]">
-      <span className="hidden sm:block" />
-      <div className="flex justify-between border-t border-line pt-1.5 text-xs text-muted tabular-nums">
+    <div className="grid gap-x-5 lg:grid-cols-[18rem_1fr]">
+      <span className="hidden lg:block" />
+      <div className="flex justify-between border-t-2 border-iron pt-1.5 text-sm text-walnut tabular-nums">
         {[0, 0.5, 1].map((share) => (
           <span key={share}>{formatClock(first + (last - first) * share)}</span>
         ))}
@@ -89,14 +106,14 @@ export function Loom({ report, onOpenFinding }: { report: Report; onOpenFinding:
   return (
     <div>
       {findings.length > 0 && (
-        <div className="mb-3 border-b border-line pb-3">
-          {findings.map((finding) => (
-            <FindingRow key={finding.id} finding={finding} report={report} onOpen={onOpenFinding} />
+        <div className="mb-6">
+          {findings.map((finding, index) => (
+            <FindingRow key={finding.id} over={index % 2 === 0} finding={finding} report={report} onOpen={onOpenFinding} />
           ))}
         </div>
       )}
-      {threads.map((thread) => (
-        <ThreadRow key={thread.key} thread={thread} report={report} />
+      {threads.map((thread, index) => (
+        <ThreadRow key={thread.key} over={index % 2 === 0} thread={thread} report={report} />
       ))}
       <TimeAxis report={report} />
     </div>
