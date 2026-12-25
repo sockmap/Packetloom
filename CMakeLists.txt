@@ -54,3 +54,35 @@ target_link_libraries(packetloom_core PUBLIC packetloom_options)
 add_executable(packetloom cli/main.cpp)
 target_link_libraries(packetloom PRIVATE packetloom_core)
 packetloom_copy_asan_runtime(packetloom)
+
+add_library(packetloom_synth_core STATIC
+  synth/capture_writer.cpp
+  synth/packets.cpp
+  synth/scenarios.cpp)
+target_include_directories(packetloom_synth_core PUBLIC synth)
+target_link_libraries(packetloom_synth_core PUBLIC packetloom_core)
+
+add_executable(packetloom-synth synth/main.cpp)
+target_link_libraries(packetloom-synth PRIVATE packetloom_synth_core)
+packetloom_copy_asan_runtime(packetloom-synth)
+
+enable_testing()
+add_executable(packetloom-tests
+  tests/json_check.cpp
+  tests/main.cpp
+  tests/test_capture.cpp
+  tests/test_decode.cpp
+  tests/test_detectors.cpp
+  tests/test_dns.cpp
+  tests/test_flow.cpp
+  tests/test_fuzz.cpp
+  tests/test_reassembly.cpp
+  tests/test_report.cpp
+  tests/test_tls.cpp)
+target_link_libraries(packetloom-tests PRIVATE packetloom_synth_core)
+packetloom_copy_asan_runtime(packetloom-tests)
+
+foreach(suite capture decode detect dns flow fuzz reassembly report tls)
+  add_test(NAME ${suite} COMMAND packetloom-tests "${suite}/")
+  set_tests_properties(${suite} PROPERTIES TIMEOUT 900)
+endforeach()
