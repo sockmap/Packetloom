@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Packetloom">
+  <rect width="48" height="48" rx="11" fill="#12332e"/>
+  <g fill="#dfe9e2">
+    <rect x="11" y="8" width="5" height="32" rx="2.5"/>
+    <rect x="21.5" y="8" width="5" height="32" rx="2.5"/>
+    <rect x="32" y="8" width="5" height="32" rx="2.5"/>
+  </g>
+  <g fill="#12332e">
+    <rect x="9.5" y="13" width="8" height="8"/>
+    <rect x="30.5" y="13" width="8" height="8"/>
+    <rect x="20" y="27" width="8" height="8"/>
+  </g>
+  <g fill="#f0bd2d">
+    <rect x="6" y="14.5" width="14" height="5" rx="2.5"/>
+    <rect x="28" y="14.5" width="14" height="5" rx="2.5"/>
+    <rect x="17" y="28.5" width="14" height="5" rx="2.5"/>
+    <rect x="6" y="28.5" width="3.5" height="5" rx="1.75"/>
+    <rect x="38.5" y="28.5" width="3.5" height="5" rx="1.75"/>
+  </g>
+</svg>
