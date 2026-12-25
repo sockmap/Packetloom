@@ -32,6 +32,13 @@ function(packetloom_copy_asan_runtime target)
 endfunction()
 
 add_library(packetloom_core STATIC
-  src/capture.cpp)
+  src/address.cpp
+  src/capture.cpp
+  src/decode.cpp
+  src/dns.cpp
+  src/flow.cpp
+  src/reassembly.cpp
+  src/text.cpp
+  src/tls.cpp)
 target_include_directories(packetloom_core PUBLIC include)
 target_link_libraries(packetloom_core PUBLIC packetloom_options)
