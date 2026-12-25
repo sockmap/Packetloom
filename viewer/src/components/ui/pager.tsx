@@ -20,7 +20,7 @@ interface PagerProps {
 
 export function Pager({ page, pages, total, noun, onChange }: PagerProps) {
   return (
-    <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
+    <div className="mt-4 flex items-center justify-between gap-3 text-walnut">
       <span aria-live="polite">
         {formatCount(total)} {noun}
       </span>

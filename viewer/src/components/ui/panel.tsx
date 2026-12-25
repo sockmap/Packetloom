@@ -11,11 +11,11 @@ interface PanelProps {
 
 export function Panel({ title, description, action, className, children }: PanelProps) {
   return (
-    <section className={cn("rounded-xl border border-line bg-surface p-4 sm:p-6", className)}>
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <section className={className}>
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-          {description && <p className="mt-1 max-w-[65ch] text-sm text-muted">{description}</p>}
+          <h2 className="font-stitch text-3xl leading-none">{title}</h2>
+          {description && <p className="mt-2 max-w-[65ch] text-walnut">{description}</p>}
         </div>
         {action}
       </header>
@@ -25,5 +25,9 @@ export function Panel({ title, description, action, className, children }: Panel
 }
 
 export function EmptyNote({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-sm text-muted">{children}</p>;
+  return <p className="patch bg-linen-pale px-6 py-10 text-center text-walnut">{children}</p>;
+}
+
+export function Seam({ className }: { className?: string }) {
+  return <hr aria-hidden className={cn("border-t-2 border-dashed border-weft", className)} />;
 }

@@ -20,7 +20,7 @@ export function Tabs<Id extends string>({ tabs, active, onChange }: TabsProps<Id
 
   function move(event: KeyboardEvent) {
     const index = tabs.findIndex((tab) => tab.id === active);
-    const steps: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
+    const steps: Record<string, number> = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: tabs.length - 1 };
     const target = steps[event.key];
     if (target === undefined) {
       return;
@@ -34,7 +34,7 @@ export function Tabs<Id extends string>({ tabs, active, onChange }: TabsProps<Id
   }
 
   return (
-    <div ref={list} role="tablist" aria-label="Report sections" onKeyDown={move} className="flex gap-1 overflow-x-auto p-1">
+    <div ref={list} role="tablist" aria-label="Report sections" onKeyDown={move} className="grid grid-cols-5 lg:grid-cols-1">
       {tabs.map(({ id, label, icon: TabIcon, count }) => (
         <button
           key={id}
@@ -46,13 +46,13 @@ export function Tabs<Id extends string>({ tabs, active, onChange }: TabsProps<Id
           tabIndex={id === active ? 0 : -1}
           onClick={() => onChange(id)}
           className={cn(
-            "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors",
-            id === active ? "bg-brand text-on-brand" : "text-muted hover:bg-raised hover:text-ink",
+            "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm transition-colors lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-5 lg:font-stitch lg:text-2xl",
+            id === active ? "bg-saffron text-[#2b211c]" : "text-on-dye hover:bg-black/20",
           )}
         >
-          <TabIcon weight="duotone" size={18} aria-hidden />
+          <TabIcon weight="duotone" size={22} aria-hidden />
           {label}
-          {count !== undefined && <span className="tabular-nums opacity-75">{count}</span>}
+          {count !== undefined && <span className="absolute top-1 right-2 text-xs font-bold tabular-nums lg:static lg:ml-auto lg:font-stitch lg:text-2xl lg:font-normal">{count}</span>}
         </button>
       ))}
     </div>

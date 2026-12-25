@@ -1,6 +1,6 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 
-const control = "h-10 rounded-lg border border-line bg-surface text-sm text-ink placeholder:text-muted";
+const control = "h-12 border-b-2 border-dashed border-walnut bg-linen-pale text-iron placeholder:text-walnut";
 
 interface SearchProps {
   label: string;
@@ -12,7 +12,7 @@ interface SearchProps {
 export function SearchField({ label, placeholder, value, onChange }: SearchProps) {
   return (
     <div className="relative min-w-0 grow sm:max-w-sm">
-      <MagnifyingGlassIcon weight="duotone" size={18} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+      <MagnifyingGlassIcon weight="duotone" size={18} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-walnut" />
       <input
         type="search"
         aria-label={label}

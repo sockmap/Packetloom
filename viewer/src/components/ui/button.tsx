@@ -3,15 +3,15 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const styles = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-45",
+  "inline-flex shrink-0 items-center justify-center gap-2 font-bold transition-colors disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
-        solid: "bg-brand text-on-brand hover:opacity-90",
-        outline: "border border-line bg-surface text-ink hover:bg-raised",
-        quiet: "text-ink hover:bg-raised",
+        solid: "patch bg-dye text-on-dye hover:bg-iron hover:text-linen",
+        outline: "patch bg-linen-pale text-iron hover:bg-linen-deep",
+        quiet: "text-iron underline decoration-dashed underline-offset-4 hover:bg-linen-deep",
       },
-      size: { normal: "h-10 px-4", small: "h-8 px-3", icon: "size-10" },
+      size: { normal: "min-h-12 px-5", small: "h-9 px-3", icon: "size-11" },
     },
     defaultVariants: { variant: "outline", size: "normal" },
   },
